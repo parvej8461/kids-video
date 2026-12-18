@@ -172,12 +172,86 @@ def scene_outro(img, draw, t, dur):
     centered_text(draw, "See you next time!", 560, 46, WHITE, stroke=GRASS_DARK)
 
 
+SKIN = (255, 224, 196)
+SKIN_OUTLINE = (225, 180, 150)
+HAIR_BROWN = (115, 70, 40)
+SHIRT_TEAL = (70, 195, 210)
+OVERALL_BLUE = (80, 125, 225)
+CHEEK_PINK = (255, 155, 150)
+BALL_RED = (240, 80, 80)
+FLOWER_PINK = (255, 130, 180)
+FLOWER_PURPLE = (180, 120, 240)
+FLOWER_YELLOW = (255, 215, 80)
+
+
+def draw_kid(draw, cx, gy, t):
+    jump = abs(math.sin(t * 4))
+    hop = jump * 70
+    squash = 1.0 - 0.12 * (1.0 - jump)
+    s = squash
+    hip = gy - 14 - 80 * s - hop
+    draw.line([(cx - 24, hip + 12), (cx - 30, gy - 10)], fill=OVERALL_BLUE, width=18)
+    draw.line([(cx + 24, hip + 12), (cx + 30, gy - 10)], fill=OVERALL_BLUE, width=18)
+    for sx in (cx - 30, cx + 30):
+        draw.ellipse([sx - 20, gy - 16, sx + 20, gy], fill=(90, 90, 100))
+    draw.ellipse([cx - 52, hip - 105 * s, cx + 52, hip + 24], fill=SHIRT_TEAL)
+    draw.rounded_rectangle([cx - 32, hip - 82 * s, cx + 32, hip + 24], 12, fill=OVERALL_BLUE)
+    for sx in (-1, 1):
+        draw.line([(cx + sx * 26, hip - 82 * s), (cx + sx * 44, hip - 98 * s)], fill=OVERALL_BLUE, width=10)
+    draw.line([(cx - 46, hip - 92 * s), (cx - 82, hip - 142 * s)], fill=SKIN, width=16)
+    wave = math.sin(t * 10) * 10
+    draw.line([(cx + 46, hip - 92 * s), (cx + 82, hip - 142 * s + wave)], fill=SKIN, width=16)
+    draw.ellipse([cx - 96, hip - 152 * s - 10, cx - 68, hip - 152 * s + 18], fill=SKIN, outline=SKIN_OUTLINE, width=3)
+    draw.ellipse([cx + 68, hip - 152 * s + wave - 10, cx + 96, hip - 152 * s + wave + 18], fill=SKIN, outline=SKIN_OUTLINE, width=3)
+    hy = hip - 105 * s - 62
+    r = 62
+    for sx in (-r, r):
+        draw.ellipse([cx + sx - 12, hy - 10, cx + sx + 12, hy + 16], fill=SKIN, outline=SKIN_OUTLINE, width=3)
+    draw.ellipse([cx - r, hy - r, cx + r, hy + r], fill=SKIN, outline=SKIN_OUTLINE, width=4)
+    draw.pieslice([cx - r, hy - r - 6, cx + r, hy + 26], 195, 345, fill=HAIR_BROWN)
+    draw.arc([cx - 14, hy - r - 26, cx + 14, hy - r + 6], 90, 360, fill=HAIR_BROWN, width=7)
+    draw.line([(cx, hy - r + 2), (cx, hy - r - 12)], fill=HAIR_BROWN, width=7)
+    if (t % 3.2) < 0.15:
+        for sx in (-22, 22):
+            draw.line([(cx + sx - 12, hy - 6), (cx + sx + 12, hy - 6)], fill=TEXT_BROWN, width=5)
+    else:
+        for sx in (-22, 22):
+            draw.ellipse([cx + sx - 14, hy - 24, cx + sx + 14, hy + 10], fill=WHITE)
+            draw.ellipse([cx + sx - 8, hy - 16, cx + sx + 8, hy + 4], fill=(90, 60, 35))
+            draw.ellipse([cx + sx + 1, hy - 14, cx + sx + 6, hy - 9], fill=WHITE)
+    for sx in (-42, 42):
+        draw.ellipse([cx + sx - 10, hy + 14, cx + sx + 10, hy + 30], fill=CHEEK_PINK)
+    draw.arc([cx - 24, hy + 4, cx + 24, hy + 34], 20, 160, fill=TEXT_BROWN, width=6)
+
+
+def scene_kid(img, draw, t, dur):
+    sky(draw)
+    sun(draw, 160, 130, 55, t * 0.8)
+    for i, (cx0, speed, s) in enumerate([(500, 45, 0.8), (1000, 60, 1.1)]):
+        cloud(draw, (cx0 + speed * t) % (WIDTH + 300) - 150, 110 + i * 70, s)
+    hills(draw)
+    for i, fx in enumerate([70, 190, 330, 950, 1090, 1220]):
+        sway = math.sin(t * 2 + i) * 4
+        color = [FLOWER_PINK, FLOWER_YELLOW, FLOWER_PURPLE][i % 3]
+        draw.line([(fx, 690), (fx + sway, 640)], fill=GRASS_DARK, width=6)
+        for px, py in ((0, 0), (-10, -8), (10, -8), (0, -14), (-7, 4), (7, 4)):
+            draw.ellipse([fx + sway + px - 8, 632 + py - 8, fx + sway + px + 8, 632 + py + 8], fill=color)
+    draw_kid(draw, 560, 640, t)
+    ball_phase = abs(math.sin(t * 4 + math.pi))
+    by = 640 - 36 - ball_phase * 120
+    draw.ellipse([820, by - 36, 892, by + 36], fill=BALL_RED, outline=(190, 50, 50), width=4)
+    draw.arc([828, by - 28, 884, by + 28], 200, 340, fill=WHITE, width=6)
+    draw.ellipse([836, by - 24, 852, by - 10], fill=(255, 200, 200))
+    centered_text(draw, "Little Lou Loves to Jump!", 40, 60, TEXT_BROWN)
+
+
 TIMELINE = [
-    ("Sunny intro", 12, scene_intro),
-    ("Duckling", 16, scene_duck),
-    ("Balloons", 16, scene_balloons),
-    ("Rainbow", 10, scene_rainbow),
-    ("Outro", 6, scene_outro),
+    ("Sunny intro", 10, scene_intro),
+    ("Duckling", 12, scene_duck),
+    ("Little Lou", 14, scene_kid),
+    ("Balloons", 11, scene_balloons),
+    ("Rainbow", 8, scene_rainbow),
+    ("Outro", 5, scene_outro),
 ]
 
 MELODY = [
